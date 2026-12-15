@@ -1,7 +1,14 @@
 package com.canbustool.socketcan
 
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -26,6 +33,29 @@ class SocketCanHardwareTest {
             if (System.getenv("CAN_TEST_SEND") == "1") {
                 val sent = conn.write(0x123, extended = false, remote = false, data = byteArrayOf(1, 2, 3, 4))
                 println("sent: $sent")
+            }
+        }
+    }
+
+    /** SocketCAN loops frames sent on one socket back to the other sockets on the same interface. */
+    @Test
+    fun receivesFramesSentByAnotherSocket() {
+        if (iface == null || System.getenv("CAN_TEST_SEND") != "1") return
+        SocketCanConnection.open(iface).use { reader ->
+            SocketCanConnection.open(iface).use { writer ->
+                val received = runBlocking {
+                    val first = async(start = CoroutineStart.UNDISPATCHED) {
+                        withTimeoutOrNull(3000) { reader.readFlow().first() }
+                    }
+                    delay(200)
+                    writer.write(0x1ABCDE, extended = true, remote = false, data = byteArrayOf(0xCA.toByte(), 0xFE.toByte()))
+                    first.await()
+                }
+                println("loopback received: $received")
+                assertNotNull(received)
+                assertEquals(0x1ABCDEL, received.id)
+                assertTrue(received.extended)
+                assertContentEquals(byteArrayOf(0xCA.toByte(), 0xFE.toByte()), received.data)
             }
         }
     }
