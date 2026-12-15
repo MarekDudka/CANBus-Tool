@@ -2,7 +2,7 @@
 
 All notable changes to CANBus-Tool are documented here.
 
-## Unreleased
+## 1.1.0
 
 - New look: flat Fluent/WPF-style panels with a soft accent glow, switchable dark and light themes
   (toggle in the connection bar, View menu; choice is remembered).

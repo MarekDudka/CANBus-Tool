@@ -29,7 +29,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
         Surface(shape = MaterialTheme.shapes.medium, tonalElevation = 4.dp) {
             Column(modifier = Modifier.padding(24.dp).widthIn(min = 360.dp)) {
                 Text("CANBus-Tool", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("Version 1.0.0", style = MaterialTheme.typography.bodyMedium)
+                Text("Version 1.1.0", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(16.dp))
                 Text(
                     "Viewer, filter, recorder and CSV exporter for CAN adapters via Linux SocketCAN.",

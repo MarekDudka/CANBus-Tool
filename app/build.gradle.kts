@@ -25,7 +25,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Deb)
             packageName = "CANBus-Tool"
-            packageVersion = "1.0.0"
+            packageVersion = "1.1.0"
             description = "Viewer, filter, recorder and CSV exporter for CAN adapters via Linux SocketCAN"
             vendor = "CANBus-Tool"
         }
