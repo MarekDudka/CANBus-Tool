@@ -71,30 +71,22 @@ private fun TraceList(messages: List<DirectedMessage>, modifier: Modifier = Modi
 
 @Composable
 private fun TraceHeaderRow() {
-    Row(
-        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        HeaderCell("#", 60.dp)
-        HeaderCell("Time (ms)", 100.dp)
-        HeaderCell("Dir", 50.dp)
-        HeaderCell("Type", 90.dp)
-        HeaderCell("ID (hex)", 90.dp)
-        HeaderCell("DLC", 50.dp)
-        HeaderCell("Data (hex)", 260.dp)
+    TableHeader {
+        HeaderText("#", Modifier.width(60.dp))
+        HeaderText("Time (ms)", Modifier.width(100.dp))
+        HeaderText("Dir", Modifier.width(50.dp))
+        HeaderText("Type", Modifier.width(90.dp))
+        HeaderText("ID (hex)", Modifier.width(90.dp))
+        HeaderText("DLC", Modifier.width(50.dp))
+        HeaderText("Data (hex)", Modifier.width(260.dp))
     }
-}
-
-@Composable
-private fun HeaderCell(text: String, width: Dp) {
-    Text(text, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, modifier = Modifier.width(width))
 }
 
 @Composable
 private fun TraceRow(index: Int, entry: DirectedMessage) {
     val message = entry.message
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+        modifier = Modifier.fillMaxWidth().zebra(index).padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Cell(index.toString(), 60.dp)
@@ -102,7 +94,7 @@ private fun TraceRow(index: Int, entry: DirectedMessage) {
         Cell(
             entry.direction.name,
             50.dp,
-            color = if (entry.direction == Direction.TX) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            color = if (entry.direction == Direction.TX) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
         )
         Cell(frameType(message), 90.dp)
         Cell(message.idHex(), 90.dp)

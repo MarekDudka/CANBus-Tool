@@ -5,13 +5,17 @@ and CSV export for any CAN adapter the kernel exposes through SocketCAN (`can0`,
 
 ## Screenshots
 
-Trace view, with connection bar, filter panel and recording controls:
+Overview (dark theme): transmitted (TX) messages on the left, received (RX) on the right, per CAN id:
+
+![Overview, dark theme](docs/screenshots/overview.png)
+
+The same view in the light theme (switch themes with the toggle in the top right, or View menu):
+
+![Overview, light theme](docs/screenshots/overview-light.png)
+
+Trace view, with filter panel and recording controls:
 
 ![Trace view](docs/screenshots/trace.png)
-
-Overview view, with per-id RX/TX statistics:
-
-![Overview view](docs/screenshots/overview.png)
 
 ## Modules
 

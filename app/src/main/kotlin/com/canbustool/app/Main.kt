@@ -1,6 +1,5 @@
 package com.canbustool.app
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,7 +14,9 @@ import androidx.compose.ui.window.application
 import com.canbustool.app.state.AppViewModel
 import com.canbustool.app.ui.AboutDialog
 import com.canbustool.app.ui.AppScreen
+import com.canbustool.app.ui.CanBusTheme
 import com.canbustool.app.ui.CanSetupDialog
+import com.canbustool.app.ui.ThemePreference
 
 fun main() = application {
     Window(
@@ -25,10 +26,19 @@ fun main() = application {
     ) {
         var showAbout by remember { mutableStateOf(false) }
         var showSetup by remember { mutableStateOf(false) }
+        var darkTheme by remember { mutableStateOf(ThemePreference.loadDark()) }
+        val setDark = { dark: Boolean ->
+            darkTheme = dark
+            ThemePreference.saveDark(dark)
+        }
 
         MenuBar {
             Menu("File") {
                 Item("Exit") { exitApplication() }
+            }
+            Menu("View") {
+                RadioButtonItem("Dark theme", selected = darkTheme) { setDark(true) }
+                RadioButtonItem("Light theme", selected = !darkTheme) { setDark(false) }
             }
             Menu("Help") {
                 Item("Set up CAN interface…") { showSetup = true }
@@ -36,11 +46,11 @@ fun main() = application {
             }
         }
 
-        MaterialTheme {
+        CanBusTheme(dark = darkTheme) {
             val scope = rememberCoroutineScope()
             val viewModel = remember { AppViewModel(scope) }
             LaunchedEffect(Unit) { viewModel.refreshAvailableChannels() }
-            AppScreen(viewModel)
+            AppScreen(viewModel, darkTheme, setDark)
 
             if (showSetup) {
                 CanSetupDialog(onDismiss = { showSetup = false })

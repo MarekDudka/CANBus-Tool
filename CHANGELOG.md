@@ -2,6 +2,12 @@
 
 All notable changes to CANBus-Tool are documented here.
 
+## Unreleased
+
+- New look: flat Fluent/WPF-style panels with a soft accent glow, switchable dark and light themes
+  (toggle in the connection bar, View menu; choice is remembered).
+- Overview shows TX and RX side by side instead of stacked.
+
 ## 1.0.0
 
 - Linux desktop app (Kotlin, Compose Multiplatform) for CAN adapters via SocketCAN (`can0`,

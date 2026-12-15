@@ -20,7 +20,7 @@ import com.canbustool.app.state.AppViewModel
 private enum class ViewTab(val label: String) { TRACE("Trace"), OVERVIEW("Overview") }
 
 @Composable
-fun AppScreen(viewModel: AppViewModel) {
+fun AppScreen(viewModel: AppViewModel, darkTheme: Boolean, onDarkThemeChange: (Boolean) -> Unit) {
     var tab by remember { mutableStateOf(ViewTab.OVERVIEW) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -31,6 +31,8 @@ fun AppScreen(viewModel: AppViewModel) {
             onSocketCanInterfaceSelected = { viewModel.selectedSocketCanInterface = it },
             onConnect = viewModel::connect,
             onDisconnect = viewModel::disconnect,
+            darkTheme = darkTheme,
+            onDarkThemeChange = onDarkThemeChange,
         )
         viewModel.lastSendError?.let { error ->
             Text(

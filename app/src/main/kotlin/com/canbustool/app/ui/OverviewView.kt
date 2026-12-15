@@ -1,28 +1,25 @@
 package com.canbustool.app.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.canbustool.app.state.PeriodicMessageEntry
 import com.canbustool.core.MessageStat
 
-/** One row per distinct CAN id: received (RX) stats on top, sent (TX) stats below. */
+/** One row per distinct CAN id: sent (TX) stats on the left, received (RX) stats on the right. */
 @Composable
 fun OverviewView(
     rxStats: List<MessageStat>,
@@ -33,22 +30,28 @@ fun OverviewView(
     onTogglePeriodic: (PeriodicMessageEntry, Boolean) -> Unit,
     onRemovePeriodic: (PeriodicMessageEntry) -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            SectionLabel("RX")
-            StatsTable(rxStats, modifier = Modifier.fillMaxSize())
+    Row(
+        modifier = Modifier.fillMaxSize().padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Panel(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            SendMessageArea(
+                periodicMessages = periodicMessages,
+                onSendOnce = onSendOnce,
+                onAddPeriodic = onAddPeriodic,
+                onTogglePeriodic = onTogglePeriodic,
+                onRemovePeriodic = onRemovePeriodic,
+                modifier = Modifier.fillMaxSize(),
+                label = "TX",
+            ) {
+                StatsTable(txStats, modifier = Modifier.fillMaxSize())
+            }
         }
-        HorizontalDivider()
-        SendMessageArea(
-            periodicMessages = periodicMessages,
-            onSendOnce = onSendOnce,
-            onAddPeriodic = onAddPeriodic,
-            onTogglePeriodic = onTogglePeriodic,
-            onRemovePeriodic = onRemovePeriodic,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            label = "TX",
-        ) {
-            StatsTable(txStats, modifier = Modifier.fillMaxSize())
+        Panel(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                SectionLabel("RX")
+                StatsTable(rxStats, modifier = Modifier.fillMaxSize())
+            }
         }
     }
 }
@@ -56,47 +59,39 @@ fun OverviewView(
 @Composable
 private fun StatsTable(stats: List<MessageStat>, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            HeaderCell("Type", 90.dp)
-            HeaderCell("ID (hex)", 90.dp)
-            HeaderCell("DLC", 50.dp)
-            HeaderCell("Data (hex)", 260.dp)
-            HeaderCell("Count", 80.dp)
-            HeaderCell("Cycle (ms)", 100.dp)
+        TableHeader {
+            HeaderText("Type", Modifier.width(64.dp))
+            HeaderText("ID (hex)", Modifier.width(84.dp))
+            HeaderText("DLC", Modifier.width(36.dp))
+            HeaderText("Data (hex)", Modifier.weight(1f).widthIn(min = 120.dp))
+            HeaderText("Count", Modifier.width(64.dp))
+            HeaderText("Cycle (ms)", Modifier.width(88.dp))
         }
         LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(stats, key = { it.key }) { stat -> StatRow(stat) }
+            itemsIndexed(stats, key = { _, stat -> stat.key }) { index, stat -> StatRow(index, stat) }
         }
     }
 }
 
 @Composable
-private fun HeaderCell(text: String, width: Dp) {
-    Text(text, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, modifier = Modifier.width(width))
-}
-
-@Composable
-private fun StatRow(stat: MessageStat) {
+private fun StatRow(index: Int, stat: MessageStat) {
     val message = stat.latest
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+        modifier = Modifier.fillMaxWidth().zebra(index).padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Cell(frameType(stat), 90.dp)
-        Cell(message.idHex(), 90.dp)
-        Cell(message.dlc.toString(), 50.dp)
-        Cell(if (message.remote) "" else message.dataHex(), 260.dp)
-        Cell(stat.count.toString(), 80.dp)
-        Cell(stat.cycleTimeMicros?.let { formatMillis(it) } ?: "-", 100.dp)
+        Cell(frameType(stat), Modifier.width(64.dp))
+        Cell(message.idHex(), Modifier.width(84.dp))
+        Cell(message.dlc.toString(), Modifier.width(36.dp))
+        Cell(if (message.remote) "" else message.dataHex(), Modifier.weight(1f).widthIn(min = 120.dp))
+        Cell(stat.count.toString(), Modifier.width(64.dp))
+        Cell(stat.cycleTimeMicros?.let { formatMillis(it) } ?: "-", Modifier.width(88.dp))
     }
 }
 
 @Composable
-private fun Cell(text: String, width: Dp) {
-    Text(text, fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false, modifier = Modifier.width(width))
+private fun Cell(text: String, modifier: Modifier) {
+    Text(text, fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false, modifier = modifier)
 }
 
 private fun frameType(stat: MessageStat): String = when {

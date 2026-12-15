@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -12,6 +11,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +32,8 @@ fun ConnectionBar(
     onSocketCanInterfaceSelected: (String) -> Unit,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
+    darkTheme: Boolean,
+    onDarkThemeChange: (Boolean) -> Unit,
 ) {
     val connected = connectionState is ConnectionState.Connected
     val connecting = connectionState is ConnectionState.Connecting
@@ -55,14 +57,23 @@ fun ConnectionBar(
             Button(onClick = onConnect) { Text("Connect") }
         }
         Spacer(Modifier.width(16.dp))
-        val statusText = when (connectionState) {
-            is ConnectionState.Disconnected -> "Disconnected"
-            is ConnectionState.Connecting -> "Connecting…"
-            is ConnectionState.Connected -> "Connected: ${connectionState.label}"
-            is ConnectionState.Error -> "Error: ${connectionState.message}"
+        val colors = MaterialTheme.colorScheme
+        val (statusText, statusColor) = when (connectionState) {
+            is ConnectionState.Disconnected -> "Disconnected" to colors.outline
+            is ConnectionState.Connecting -> "Connecting…" to colors.primary
+            is ConnectionState.Connected -> "Connected: ${connectionState.label}" to colors.secondary
+            is ConnectionState.Error -> "Error: ${connectionState.message}" to colors.error
         }
-        val color = if (connectionState is ConnectionState.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-        Text(statusText, color = color)
+        StatusDot(statusColor, glowing = connectionState !is ConnectionState.Disconnected)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            statusText,
+            color = if (connectionState is ConnectionState.Error) colors.error else colors.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Text("Light", color = colors.onSurfaceVariant)
+        Switch(checked = darkTheme, onCheckedChange = onDarkThemeChange, modifier = Modifier.padding(horizontal = 8.dp))
+        Text("Dark", color = colors.onSurfaceVariant)
     }
 }
 
