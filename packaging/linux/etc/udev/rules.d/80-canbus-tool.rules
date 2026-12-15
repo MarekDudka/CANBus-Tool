@@ -1,0 +1,4 @@
+# Start a PEAK adapter's CAN interface (can0, can1, ...) as soon as it appears, at 500 kBit/s.
+# Installed by CANBus-Tool. Edit the bitrate to match your bus, or delete this file to configure
+# interfaces yourself (Help > Set up CAN interface in the app can do it on demand).
+ACTION=="add", SUBSYSTEM=="net", KERNEL=="can[0-9]*", SUBSYSTEMS=="usb", ATTRS{idVendor}=="0c72", RUN+="/sbin/ip link set %k up type can bitrate 500000"

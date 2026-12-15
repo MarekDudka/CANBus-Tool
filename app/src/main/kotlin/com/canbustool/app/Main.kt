@@ -49,11 +49,15 @@ fun main() = application {
         CanBusTheme(dark = darkTheme) {
             val scope = rememberCoroutineScope()
             val viewModel = remember { AppViewModel(scope) }
-            LaunchedEffect(Unit) { viewModel.refreshAvailableChannels() }
+            LaunchedEffect(Unit) { viewModel.refreshAvailableInterfaces() }
             AppScreen(viewModel, darkTheme, setDark)
 
             if (showSetup) {
-                CanSetupDialog(onDismiss = { showSetup = false })
+                CanSetupDialog(
+                    initialInterface = viewModel.selectedSocketCanInterface,
+                    onSetupDone = viewModel::refreshAvailableInterfaces,
+                    onDismiss = { showSetup = false },
+                )
             }
             if (showAbout) {
                 AboutDialog(onDismiss = { showAbout = false })

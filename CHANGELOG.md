@@ -7,6 +7,11 @@ All notable changes to CANBus-Tool are documented here.
 - New look: flat Fluent/WPF-style panels with a soft accent glow, switchable dark and light themes
   (toggle in the connection bar, View menu; choice is remembered).
 - Overview shows TX and RX side by side instead of stacked.
+- Help → Set up CAN interface… can now run the setup itself through `pkexec` (interface and bitrate
+  fields, no password ever seen by the app).
+- `.deb` installs a modules-load.d entry for `peak_usb` and a udev rule that starts a PEAK adapter's
+  CAN interface on plug-in (editable conffiles); `scripts/build-deb.sh` adds them.
+- Hardware tests for send and loopback receive, gated on `CAN_TEST_IFACE`.
 
 ## 1.0.0
 

@@ -66,7 +66,7 @@ class AppViewModel(private val scope: CoroutineScope) {
     private val recordingSession = RecordingSession()
     private val periodicJobs = mutableMapOf<PeriodicMessageEntry, Job>()
 
-    fun refreshAvailableChannels() {
+    fun refreshAvailableInterfaces() {
         scope.launch(ioDispatcher) {
             availableSocketCanInterfaces = SocketCanInterfaces.list()
             if (selectedSocketCanInterface !in availableSocketCanInterfaces) {
